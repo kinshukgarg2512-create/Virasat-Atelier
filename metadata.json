@@ -1,0 +1,6 @@
+{
+  "name": "Virasat Atelier",
+  "description": "Bespoke Indian wedding couture studio and AI Style Director conceptualized and directed by Kinshuk Garg.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

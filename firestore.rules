@@ -1,0 +1,233 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOptionalString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isBoundedStringList(data, field, maxSize) {
+      return !(field in data) || (
+        data[field] is list &&
+        data[field].size() <= maxSize &&
+        (data[field].size() == 0 || data[field][0] is string)
+      );
+    }
+
+    function isValidAtelierProfile(data, userId) {
+      return data.userId == userId &&
+        data.role is string && data.role.size() >= 1 && data.role.size() <= 80 &&
+        data.occasion is string && data.occasion.size() >= 1 && data.occasion.size() <= 80 &&
+        isOptionalString(data, 'customEvent', 80) &&
+        isOptionalString(data, 'bodyHeightPref', 80) &&
+        isOptionalString(data, 'skinUndertone', 60) &&
+        isOptionalString(data, 'venueWeather', 80) &&
+        isOptionalString(data, 'comfortLevel', 60) &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidMoodboardLook(data, userId) {
+      return data.userId == userId &&
+        data.lookRefId is string && data.lookRefId.size() >= 1 && data.lookRefId.size() <= 80 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        data.aesthetic is string && data.aesthetic.size() >= 1 && data.aesthetic.size() <= 80 &&
+        data.occasion is string && data.occasion.size() >= 1 && data.occasion.size() <= 80 &&
+        data.roleFit is string && data.roleFit.size() >= 1 && data.roleFit.size() <= 100 &&
+        data.fabricNote is string && data.fabricNote.size() >= 1 && data.fabricNote.size() <= 200 &&
+        isOptionalString(data, 'imageKey', 80) &&
+        isOptionalString(data, 'stylingHook', 240) &&
+        isBoundedStringList(data, 'paletteHexes', 6) &&
+        data.savedAt is timestamp && data.savedAt <= request.time;
+    }
+
+    function isValidCoutureSession(data, userId) {
+      return data.userId == userId &&
+        data.sessionTitle is string && data.sessionTitle.size() >= 1 && data.sessionTitle.size() <= 140 &&
+        data.role is string && data.role.size() >= 1 && data.role.size() <= 80 &&
+        data.occasion is string && data.occasion.size() >= 1 && data.occasion.size() <= 80 &&
+        data.briefText is string && data.briefText.size() <= 2000 &&
+        isOptionalString(data, 'referenceLink', 400) &&
+        isOptionalString(data, 'extractionNote', 500) &&
+        isOptionalString(data, 'remixedLookTitle', 140) &&
+        data.selectedConceptTitle is string && data.selectedConceptTitle.size() <= 160 &&
+        data.selectedConceptSummary is string && data.selectedConceptSummary.size() <= 1200 &&
+        isOptionalString(data, 'coachNotes', 2500) &&
+        data.tweakSummary is string && data.tweakSummary.size() <= 1000 &&
+        data.neckline is string && data.neckline.size() <= 80 &&
+        data.sleeveStyle is string && data.sleeveStyle.size() <= 80 &&
+        data.lengthSpec is string && data.lengthSpec.size() <= 80 &&
+        data.gheraVolume is string && data.gheraVolume.size() <= 80 &&
+        data.embroideryDensity is string && data.embroideryDensity.size() <= 40 &&
+        data.borderWidth is string && data.borderWidth.size() <= 60 &&
+        data.colorShade is string && data.colorShade.size() <= 100 &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidTechPack(data, userId) {
+      return data.userId == userId &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+        data.role is string && data.role.size() >= 1 && data.role.size() <= 80 &&
+        data.occasion is string && data.occasion.size() >= 1 && data.occasion.size() <= 80 &&
+        isOptionalString(data, 'silhouette', 120) &&
+        data.colorPaletteLabel is string && data.colorPaletteLabel.size() <= 160 &&
+        isBoundedStringList(data, 'paletteHexes', 6) &&
+        isOptionalString(data, 'tweakSummary', 1000) &&
+        data.coachNotes is string && data.coachNotes.size() <= 3000 &&
+        isBoundedStringList(data, 'fabricMeterage', 20) &&
+        isBoundedStringList(data, 'embroideryMap', 20) &&
+        isBoundedStringList(data, 'stylingChecklist', 20) &&
+        data.englishInstructions is string && data.englishInstructions.size() >= 1 && data.englishInstructions.size() <= 5000 &&
+        data.hindiInstructions is string && data.hindiInstructions.size() >= 1 && data.hindiInstructions.size() <= 5000 &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+        isValidId(userId) &&
+        incoming().keys().hasAll(['userId', 'role', 'occasion', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly([
+          'userId', 'role', 'occasion', 'customEvent', 'bodyHeightPref',
+          'skinUndertone', 'venueWeather', 'comfortLevel', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidAtelierProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+        isValidId(userId) &&
+        isValidAtelierProfile(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'role', 'occasion', 'customEvent', 'bodyHeightPref',
+          'skinUndertone', 'venueWeather', 'comfortLevel', 'updatedAt'
+        ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /moodboard/{lookId} {
+        allow get: if isOwner(userId) && isValidId(lookId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(lookId) &&
+          incoming().keys().hasAll(['userId', 'lookRefId', 'title', 'aesthetic', 'occasion', 'roleFit', 'fabricNote', 'savedAt']) &&
+          incoming().keys().hasOnly([
+            'userId', 'lookRefId', 'title', 'aesthetic', 'occasion', 'roleFit',
+            'fabricNote', 'imageKey', 'stylingHook', 'paletteHexes', 'savedAt'
+          ]) &&
+          isValidMoodboardLook(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+          isValidId(lookId) &&
+          isValidMoodboardLook(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().lookRefId == existing().lookRefId &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'aesthetic', 'occasion', 'roleFit', 'fabricNote',
+            'imageKey', 'stylingHook', 'paletteHexes', 'savedAt'
+          ]);
+
+        allow delete: if isOwner(userId) && isValidId(lookId);
+      }
+
+      match /sessions/{sessionId} {
+        allow get: if isOwner(userId) && isValidId(sessionId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(sessionId) &&
+          incoming().keys().hasAll([
+            'userId', 'sessionTitle', 'role', 'occasion', 'briefText',
+            'selectedConceptTitle', 'selectedConceptSummary', 'tweakSummary',
+            'neckline', 'sleeveStyle', 'lengthSpec', 'gheraVolume',
+            'embroideryDensity', 'borderWidth', 'colorShade', 'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'userId', 'sessionTitle', 'role', 'occasion', 'briefText',
+            'referenceLink', 'extractionNote', 'remixedLookTitle',
+            'selectedConceptTitle', 'selectedConceptSummary', 'coachNotes',
+            'tweakSummary', 'neckline', 'sleeveStyle', 'lengthSpec', 'gheraVolume',
+            'embroideryDensity', 'borderWidth', 'colorShade', 'createdAt', 'updatedAt'
+          ]) &&
+          isValidCoutureSession(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+          isValidId(sessionId) &&
+          isValidCoutureSession(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'sessionTitle', 'role', 'occasion', 'briefText',
+            'referenceLink', 'extractionNote', 'remixedLookTitle',
+            'selectedConceptTitle', 'selectedConceptSummary', 'coachNotes',
+            'tweakSummary', 'neckline', 'sleeveStyle', 'lengthSpec', 'gheraVolume',
+            'embroideryDensity', 'borderWidth', 'colorShade', 'updatedAt'
+          ]);
+
+        allow delete: if isOwner(userId) && isValidId(sessionId);
+      }
+
+      match /tech_packs/{packId} {
+        allow get: if isOwner(userId) && isValidId(packId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(packId) &&
+          incoming().keys().hasAll([
+            'userId', 'title', 'role', 'occasion', 'colorPaletteLabel',
+            'coachNotes', 'englishInstructions', 'hindiInstructions', 'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'userId', 'title', 'role', 'occasion', 'silhouette', 'colorPaletteLabel',
+            'paletteHexes', 'tweakSummary', 'coachNotes', 'fabricMeterage',
+            'embroideryMap', 'stylingChecklist', 'englishInstructions', 'hindiInstructions',
+            'createdAt', 'updatedAt'
+          ]) &&
+          isValidTechPack(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+          isValidId(packId) &&
+          isValidTechPack(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'role', 'occasion', 'silhouette', 'colorPaletteLabel',
+            'paletteHexes', 'tweakSummary', 'coachNotes', 'fabricMeterage',
+            'embroideryMap', 'stylingChecklist', 'englishInstructions', 'hindiInstructions',
+            'updatedAt'
+          ]);
+
+        allow delete: if isOwner(userId) && isValidId(packId);
+      }
+    }
+  }
+}

@@ -1,0 +1,141 @@
+{
+  "entities": {
+    "AtelierProfile": {
+      "title": "Atelier Profile",
+      "description": "User wedding role, occasion, climate/venue, comfort, and optional styling profile.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Authenticated user UID." },
+        "role": { "type": "string", "description": "Selected wedding role." },
+        "occasion": { "type": "string", "description": "Selected wedding occasion." },
+        "customEvent": { "type": "string", "description": "Optional custom occasion label." },
+        "bodyHeightPref": { "type": "string", "description": "Optional silhouette/height preference." },
+        "skinUndertone": { "type": "string", "description": "Optional skin undertone preference." },
+        "venueWeather": { "type": "string", "description": "Day outdoor, winter evening, or ballroom setting." },
+        "comfortLevel": { "type": "string", "description": "Movement and drape comfort preference." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "role", "occasion", "createdAt", "updatedAt"]
+    },
+    "MoodboardLook": {
+      "title": "Moodboard Look",
+      "description": "A saved lookbook card in the user's live inspiration moodboard.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Authenticated user UID." },
+        "lookRefId": { "type": "string", "description": "Catalog identifier for the saved look." },
+        "title": { "type": "string", "description": "Editorial look title." },
+        "aesthetic": { "type": "string", "description": "Primary aesthetic tag." },
+        "occasion": { "type": "string", "description": "Best-suited occasion." },
+        "roleFit": { "type": "string", "description": "Recommended wedding roles." },
+        "fabricNote": { "type": "string", "description": "Primary textile and craft details." },
+        "imageKey": { "type": "string", "description": "Bundled drawable plate key." },
+        "stylingHook": { "type": "string", "description": "Short styling direction note." },
+        "paletteHexes": { "type": "array", "description": "Up to 6 hex color swatches." },
+        "savedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "lookRefId", "title", "aesthetic", "occasion", "roleFit", "fabricNote", "savedAt"]
+    },
+    "CoutureSession": {
+      "title": "Couture Session",
+      "description": "Cloud-synced active studio brief, selected concept, and precision tweak state.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Authenticated user UID." },
+        "sessionTitle": { "type": "string", "description": "Title of the couture session." },
+        "role": { "type": "string", "description": "Wedding role snapshot." },
+        "occasion": { "type": "string", "description": "Occasion snapshot." },
+        "briefText": { "type": "string", "description": "User raw idea in Hinglish, Hindi, or English." },
+        "referenceLink": { "type": "string", "description": "Optional Instagram Reel or YouTube Shorts link." },
+        "extractionNote": { "type": "string", "description": "Optional note on what to extract from the reference." },
+        "remixedLookTitle": { "type": "string", "description": "Optional look title remixed from discovery." },
+        "selectedConceptTitle": { "type": "string", "description": "Currently selected concept name." },
+        "selectedConceptSummary": { "type": "string", "description": "Summary of the selected concept." },
+        "coachNotes": { "type": "string", "description": "Couture Director coaching reasoning." },
+        "tweakSummary": { "type": "string", "description": "Readable summary of locked tweaks." },
+        "neckline": { "type": "string", "description": "Neckline tweak option." },
+        "sleeveStyle": { "type": "string", "description": "Sleeve style tweak option." },
+        "lengthSpec": { "type": "string", "description": "Blouse/kurti length option." },
+        "gheraVolume": { "type": "string", "description": "Flare/ghera volume option." },
+        "embroideryDensity": { "type": "string", "description": "Light, Medium, or Heavy embroidery density." },
+        "borderWidth": { "type": "string", "description": "Border width tweak option." },
+        "colorShade": { "type": "string", "description": "Color shade shift option." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": [
+        "userId",
+        "sessionTitle",
+        "role",
+        "occasion",
+        "briefText",
+        "selectedConceptTitle",
+        "selectedConceptSummary",
+        "tweakSummary",
+        "neckline",
+        "sleeveStyle",
+        "lengthSpec",
+        "gheraVolume",
+        "embroideryDensity",
+        "borderWidth",
+        "colorShade",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MasterjiTechPack": {
+      "title": "Masterji Tech-Pack",
+      "description": "Finalized bilingual English and Simple Tailor Hindi couture blueprint.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Authenticated user UID." },
+        "title": { "type": "string", "description": "Outfit blueprint title." },
+        "role": { "type": "string", "description": "Target wedding role." },
+        "occasion": { "type": "string", "description": "Target wedding occasion." },
+        "silhouette": { "type": "string", "description": "Final silhouette category." },
+        "colorPaletteLabel": { "type": "string", "description": "Named color harmony." },
+        "paletteHexes": { "type": "array", "description": "Up to 6 hex color swatches." },
+        "tweakSummary": { "type": "string", "description": "Locked precision customization summary." },
+        "coachNotes": { "type": "string", "description": "Style Director notes for execution." },
+        "fabricMeterage": { "type": "array", "description": "List of exact fabric and aster lining specifications." },
+        "embroideryMap": { "type": "array", "description": "Placement instructions for Gota Patti, Zardozi, Resham, Sequin." },
+        "stylingChecklist": { "type": "array", "description": "Jewelry, drape, and footwear pairing items." },
+        "englishInstructions": { "type": "string", "description": "English cutting and stitching blueprint." },
+        "hindiInstructions": { "type": "string", "description": "Simple Tailor Hindi cutting and stitching notes." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": [
+        "userId",
+        "title",
+        "role",
+        "occasion",
+        "colorPaletteLabel",
+        "coachNotes",
+        "englishInstructions",
+        "hindiInstructions",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/AtelierProfile" },
+      "description": "User style calibration profile scoped to authenticated UID."
+    },
+    "/users/{userId}/moodboard/{lookId}": {
+      "schema": { "$ref": "#/entities/MoodboardLook" },
+      "description": "Saved inspiration looks for the user's live moodboard."
+    },
+    "/users/{userId}/sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/CoutureSession" },
+      "description": "Saved studio sessions with brief, concept, and locked tweak state."
+    },
+    "/users/{userId}/tech_packs/{packId}": {
+      "schema": { "$ref": "#/entities/MasterjiTechPack" },
+      "description": "Saved bilingual Masterji Tech-Pack blueprints."
+    }
+  }
+}

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<resources>
+    <string name="firestore_database_id" translatable="false">ai-studio-android-virasata-a14a799d-1112-4919-856f-efe439151296</string>
+    <string name="recaptcha_site_key" translatable="false">6LdIPFIuAAAAAGr7rg9EbNajyphChbYw7mO56Hol</string>
+</resources>
